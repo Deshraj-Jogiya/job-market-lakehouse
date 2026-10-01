@@ -66,6 +66,27 @@ reducer, 2 reducers), then read the same HDFS file with PySpark and compare.
 cross-column `max_salary >= min_salary` rule). A test feeds the dashboard builder a failed expectation and checks that it exits non-zero,
 so a failed check fails CI instead of only showing in a report.
 
+## 6. What do Parquet and the month partition save on disk and per query?
+
+**Test.** `python benchmarks/format_benchmark.py` stores the same 60,000 postings three ways with pyarrow (the raw CSV, one Parquet
+file, and Parquet partitioned by posted month like the Hive table), then counts June 2025 postings in each, 7 runs per layout.
+
+| Layout | Size on disk | Files | Bytes the June query opens | Median query time |
+|---|---|---|---|---|
+| CSV | 2,667,052 | 1 | 2,667,052 | 25.0 ms |
+| Parquet, one file | 891,007 | 1 | 891,007 | 7.0 ms |
+| Parquet, partitioned by month | 1,016,787 | 20 | 51,072 | 5.9 ms |
+
+**Results.** All three return the same 3,015 June rows. Parquet stores the table in 33.4% of the CSV's space. Partitioning by month
+costs 14.1% more disk than one Parquet file (20 files each carry their own footer), but the June query opens 51,072 bytes, 1.9% of
+what the CSV query reads. At 60,000 rows every query runs in milliseconds on a laptop, so the bytes opened are the number that grows
+with the table, not the time.
+
+**Decision.** The Hive table stays Parquet partitioned by month. The extra disk is the price of a monthly report that touches one
+partition however many months accumulate.
+
+**Source.** `exports/format_benchmark.csv` (written by `benchmarks/format_benchmark.py`), `tests/test_format_benchmark.py`.
+
 ## Reproduce
 
 The CI workflow (`.github/workflows/ci.yml`) runs every step above; `python spark_jobs/hive_tables.py` prints the partition numbers and

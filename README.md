@@ -87,7 +87,8 @@ airflow dags test job_market_pipeline 2026-01-01
 ## Findings
 
 [docs/FINDINGS.md](docs/FINDINGS.md): partition pruning (the June query reads 1 of 20 partitions), the repair step, why "top 5"
-returns 6 rows in two industries, and the MapReduce-to-Spark match on all 60,000 rows.
+returns 6 rows in two industries, the MapReduce-to-Spark match on all 60,000 rows, and what Parquet and the month partition
+save (a June query opens 1.9% of the bytes the CSV needs).
 
 ## CI
 
