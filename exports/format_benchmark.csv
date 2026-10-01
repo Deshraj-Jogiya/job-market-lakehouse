@@ -1,0 +1,4 @@
+layout,bytes_on_disk,files,files_opened,bytes_opened,june_rows,median_query_ms
+CSV,2667052,1,1,2667052,3015,25.0
+"Parquet, one file",891007,1,1,891007,3015,7.0
+"Parquet, partitioned by month",1016787,20,1,51072,3015,5.9
